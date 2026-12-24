@@ -32,11 +32,9 @@ footer a {
   margin-bottom: 20px;
 }
 .homePageLogo{
-  height: 150px;
-  width: 400px;
+  height: 80px;
   margin-bottom: 30px;
-  border-radius: 5px;
-
+  padding-left: 78px;
 }
 .inputBox{
   padding: 10px;
@@ -86,7 +84,7 @@ footer a:hover {
   
 }
 .aside{
-  background: #08051d;
+  background: #15161d;
   padding: 16px;
   color: #fff;
   display: flex;
@@ -116,8 +114,7 @@ footer a:hover {
   padding-bottom: 10px;
 }
 .logoImage{
-  height: 80px;
-  width: 200px;
+  height: 60px;
 }
 .leaveBtn{
   margin-top: 20px;
@@ -128,10 +125,4 @@ footer a:hover {
   font-size: 20px;
   line-height: 1.6;
   padding-top: 20px;
-}
-@media (max-width: 720px) {
-  .mainWrap {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-  }
 }
