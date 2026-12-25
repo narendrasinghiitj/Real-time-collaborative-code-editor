@@ -10,9 +10,11 @@ import { initSocket } from "../socket";
 
 const EditorPage = () =>{
     const socketRef = useRef(null);
+    const codeRef = useRef(null);
     const location = useLocation();
     const {roomId} = useParams();
     const reactNavigator = useNavigate();
+    const [clients, setClients] = useState([]);
 
     useEffect(() => {
         if(!location.state?.username) return;
@@ -32,56 +34,91 @@ const EditorPage = () =>{
                 username: location.state?.username,
             });
 
-            socketRef.current.on(ACTIONS.JOINED, ({clients,username,socketId}) => {
-                if(username !== location.state?.username){
-                    toast.success(`${username} joined the room.`);
-                    console.log(`${username} joined`);
+            socketRef.current.on(
+                ACTIONS.JOINED, 
+                ({clients,username,socketId}) => {
+                    if(username !== location.state?.username){
+                        toast.success(`${username} joined the room.`);
+                        console.log(`${username} joined`);
+                    }
+                    setClients(clients);
+                    socketRef.current.emit(ACTIONS.SYNC_CODE, {
+                        code: codeRef.current,
+                        socketId,
+                    })
                 }
-                setClients(clients)
-            })
+            )
 
-            socketRef.current.on(ACTIONS.DISCONNECTED, ({socketId, username}) => {
-                toast.success(`${username} left the room.`);
-                setClients((prev) => {
-                    return prev.filter((client) => client.socketId !== socketId)
-                })
-            })
-        }
+            socketRef.current.on(
+                ACTIONS.DISCONNECTED, 
+                ({socketId, username}) => {
+                    toast.success(`${username} left the room.`);
+                    setClients((prev) => {
+                        return prev.filter(
+                            (client) => client.socketId !== socketId
+                        );
+                    });
+                }
+            );
+        };
         init();
         return () => {
             if (socketRef.current) {
+                socketRef.current.disconnect();
                 socketRef.current.off(ACTIONS.JOINED);
                 socketRef.current.off(ACTIONS.DISCONNECTED);
-                socketRef.current.disconnect();
+                
             }
         };
     },[]);
-    const [clients, setClients] = useState([]);
+    async function copyRoomId(){
+        try{
+            await navigator.clipboard.writeText(roomId);
+            toast.success('Room ID has been copied to your clipboard');
+        }
+        catch(err){
+            toast.error('could not copy the Room ID');
+            console.error(err);
+        }
+    }
+
+    function leaveRoom() {
+        reactNavigator('/');
+    }
+
     if(!location.state){
         return <Navigate to="/"/>
     }
     
-    return <div className="mainWrap">
-        <div className="aside">
-            <div className="asideInner">
-                <div className="logo">
-                    <img src={LogoProject} className="logoImage"  alt="logo"  />
+    return (
+        <div className="mainWrap">
+            <div className="aside">
+                <div className="asideInner">
+                    <div className="logo">
+                        <img src={LogoProject} className="logoImage"  alt="logo"  />
+                    </div>
+                    <h3 className="">Connected</h3>
+                    <div className="clientList">
+                        {clients.map((client) => (
+                            <Client key={client.socketId } username={client.username}/>
+                        ))}
+                    </div>
                 </div>
-                <h3 className="">Connected</h3>
-                <div className="clientList">
-                    {clients.map((client) => (
-                        <Client key={client.socketId } username={client.username}/>
-                    ))}
-                </div>
-            </div>
-            <button className="btn copyBtn">Copy Room Id</button>
-            <button className="btn leaveBtn">LEAVE</button>
+                <button className="btn copyBtn" onClick={copyRoomId}>Copy Room Id</button>
+                <button className="btn leaveBtn" onClick={leaveRoom}>LEAVE</button>
 
+            </div>
+            <div className="editorWrap">
+                <Editor
+                    socketRef={socketRef}
+                    roomId={roomId}
+                    onCodeChange={(code) => {
+                        codeRef.current = code;
+                    }}
+                />
+            </div>
         </div>
-        <div className="editorWrap">
-            <Editor />
-        </div>
-    </div>;
+    )
 };
 
 export default EditorPage;
