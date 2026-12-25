@@ -32,10 +32,11 @@ const Editor = ({socketRef, roomId, onCodeChange}) => {
             });
             editorInstance.setValue(
                 `welcome to makeyourcode:)
-                function() {
-                    print("hello");
-                }
-                checkout features:`
+                
+function() {
+    print("hello");
+}
+checkout features:`
             )
         }
         init();
