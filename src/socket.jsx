@@ -5,7 +5,7 @@ export const initSocket = async () => {
         forceNew: true,
         reconnectAttempts: Infinity,
         timeout: 10000,
-        transports: ['websocket'],
+        transports: ['websocket','polling'],
     };
-    return io(import.meta.env.VITE_BACKEND_URL, options);
+    return io(import.meta.env.VITE_BACKEND_URL||'http://localhost:5000', options);
 }
